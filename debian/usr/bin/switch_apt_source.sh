@@ -1,7 +1,24 @@
 #!/bin/bash
 
+detect_country() {
+    local response location
+
+    # Use ipip.net; it has no daily quota.
+    response=$(curl -fs --max-time 3 https://myip.ipip.net/json 2>/dev/null)
+    location=$(printf '%s' "$response" | sed -n 's/.*"location": *\["\([^"]*\)".*/\1/p')
+    if [ "$location" = "中国" ]; then
+        echo "CN"
+        return 0
+    elif [ -n "$location" ]; then
+        echo "NON-CN"
+        return 0
+    fi
+
+    return 1
+}
+
 for i in {1..10}; do
-    if country=$(curl -s --max-time 3 https://ipapi.co/country); then
+    if country=$(detect_country); then
         echo "Network online, starting apt source update."
         echo "Detected country: $country"
 
